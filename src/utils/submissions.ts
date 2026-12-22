@@ -27,6 +27,7 @@ export function projectToSubmission(project: Project): Submission {
     media: project.media,
     links: links.length > 0 ? links : undefined,
     featured: project.featured,
+    highlights: project.highlights,
   };
 }
 

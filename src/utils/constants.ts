@@ -34,7 +34,7 @@ export const PERSONAL_INFO = {
   // Hero role line — leads with the work, states the student status plainly
   // rather than hiding or leading with it. Rewritten during the Hero/About
   // content pass; see that milestone's writeup for the reasoning.
-  tagline: 'Full-stack & systems engineer, final year @ VIT-AP',
+  tagline: 'Full-stack & systems engineer, final year at VIT-AP',
   // Hero body copy. Deliberately concrete (names the actual platform and
   // its real scale) instead of the previous version's buzzword stack
   // ("enterprise-grade", "AI-powered pipelines", "cloud-native",
@@ -60,14 +60,10 @@ export const PERSONAL_INFO = {
 // — the section id stays `#projects` to avoid touching anything that
 // already links to it.
 export const NAV_LINKS: NavLink[] = [
-  { label: 'Home', href: '#home' },
   { label: 'Work', href: '#projects' },
   { label: 'Experience', href: '#experience' },
   { label: 'About', href: '#about' },
   { label: 'Skills', href: '#skills' },
-  { label: 'LeetCode', href: '#leetcode' },
-  { label: 'GitHub', href: '#github' },
-  { label: 'Recognition', href: '#recognition' },
   { label: 'Contact', href: '#contact' },
 ];
 
@@ -246,6 +242,7 @@ export const PROJECTS: Project[] = [
       'Enterprise regulatory intelligence platform serving 1,100+ users and 30,000+ assets across six international regulators (SEC, ESMA, MAS, ASIC, SFC, FSC). Built React frontend, FastAPI backend with optimized PDF processing, and AI-assisted document intelligence pipelines via Gemini API.',
     techStack: ['React', 'FastAPI', 'Python', 'Gemini API', 'GitHub Actions', 'Apache'],
     liveUrl: 'https://nifmfinmin.org/regulatory-updates/',
+    highlights: { label: 'Regulators covered', items: ['SEC', 'ESMA', 'MAS', 'ASIC', 'SFC', 'FSC'] },
     featured: true,
     status: 'shipped',
     verdict: 'Live',

@@ -1,40 +1,29 @@
 import type { ReactNode } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
 
-interface SectionHeadingProps {
-  eyebrow: string;
+interface SectionProps {
+  id: string;
   title: string;
-  description?: ReactNode;
-  className?: string;
+  /** One line under the head, only where the content doesn't already say it. */
+  note?: ReactNode;
+  children: ReactNode;
+  /** A band of paper-2 behind the section; two a page at most. */
+  band?: boolean;
 }
 
-export default function SectionHeading({
-  eyebrow,
-  title,
-  description,
-  className,
-}: SectionHeadingProps) {
-  const reduceMotion = useReducedMotion();
-
-  const revealProps = reduceMotion
-    ? {}
-    : {
-        initial: { opacity: 0, y: 20 },
-        whileInView: { opacity: 1, y: 0 },
-        viewport: { once: true, amount: 0.1 as const },
-        transition: { duration: 0.35, ease: 'easeOut' as const },
-      };
-
+/** A section on the ground: an expanded head, then its content. No reveal. */
+export default function Section({ id, title, note, children, band = false }: SectionProps) {
+  const headingId = `${id}-title`;
   return (
-    <motion.div {...revealProps} className={`mb-12 ${className ?? 'max-w-2xl'}`}>
-      {/* `.eyebrow` (mono, uppercase, tracked) — the same label treatment
-          Submissions' "More submissions" and Recognition's category headings
-          use, unified here during the site-wide integration pass so every
-          section's eyebrow now reads identically instead of two competing
-          styles (text-sm sans vs text-xs mono) coexisting on the same page. */}
-      <span className="eyebrow">{eyebrow}</span>
-      <h2 className="mt-2 text-3xl font-bold text-white sm:text-4xl">{title}</h2>
-      {description && <p className="mt-4 text-slate-400">{description}</p>}
-    </motion.div>
+    <section id={id} aria-labelledby={headingId} className={band ? 'bg-paper-2' : undefined}>
+      <div className="container py-section-s">
+        <div className="mb-2xl grid gap-md lg:grid-cols-12 lg:items-end">
+          <h2 id={headingId} className="lg:col-span-7">
+            {title}
+          </h2>
+          {note && <p className="text-muted lg:col-span-4 lg:col-start-9">{note}</p>}
+        </div>
+        {children}
+      </div>
+    </section>
   );
 }

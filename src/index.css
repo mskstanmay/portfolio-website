@@ -1,108 +1,175 @@
+/* Hallmark · shape: Index-First (draw 251c95) · genre: atmospheric · theme: Midnight (deal 1/3, seed portfolio-backend-distributed-systems-engineer-104a·f654e046·2026-12-22·r0) · redesign: full
+ * hero: Banner · nav: edge-aligned (swap: masthead reads as broadsheet, which the owner rejected) · footer: mast (swap: index columns is for a sitemap hub) · imagery: the owner's portrait in the theme duotone; the network scene · signature: a live 3D network with messages travelling through it, behind the hero
+ * axes: dark/grotesk-sans/cool · posture: committed · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V5 · weakest: E, the 3D scene follows the cursor and loops against Midnight's still motion; kept because the owner asked for 3D, recoloured to the theme's azure and ink, dimmed past the hero */
+/* Hallmark · dropped #${active} · it was a querySelector template in the old nav, never a link a visitor could follow */
+@import "./tokens.css";
+@import "./base.css" layer(base);
+
 @tailwind base;
+
+/* Preflight is off, so border utilities need the reset it would have given: width 0, solid, the rule colour. */
+@layer base {
+  *, ::before, ::after { border-width: 0; border-style: solid; border-color: var(--color-rule); }
+}
 @tailwind components;
 @tailwind utilities;
 
-html {
-  scroll-behavior: smooth;
+/* Lenis smooth scroll: required base styles. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
 }
 
-body {
-  font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+/* What preflight would have reset, kept to what the page uses. */
+ul,
+ol,
+dl,
+dd,
+figure {
+  margin: 0;
+  padding: 0;
+}
+ul,
+ol {
+  list-style: none;
 }
 
-::-webkit-scrollbar {
-  width: 10px;
+h1,
+h2 {
+  font-stretch: var(--display-stretch);
+  line-height: 1.04;
 }
-
-::-webkit-scrollbar-track {
-  @apply bg-dark-900;
-}
-
-::-webkit-scrollbar-thumb {
-  @apply bg-primary-700 rounded-full;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  @apply bg-primary-600;
+h3 {
+  font-weight: 500;
+  letter-spacing: 0;
 }
 
 @layer components {
-  .section-container {
-    @apply mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 lg:px-8;
+  .nav-glass {
+    background: color-mix(in oklab, var(--color-paper) 80%, transparent);
+    backdrop-filter: blur(12px);
   }
 
-  .btn-primary {
-    @apply inline-flex items-center justify-center rounded-lg bg-primary-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-primary-600/20 transition-all hover:bg-primary-700 hover:shadow-primary-600/30 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 focus:ring-offset-dark-900;
+  /* Figures that are the point: the display cut, tabular. */
+  .fig {
+    font-family: var(--font-display);
+    font-weight: var(--display-weight);
+    font-stretch: var(--display-stretch);
+    letter-spacing: -0.03em;
+    line-height: 0.9;
+    font-variant-numeric: tabular-nums;
   }
 
-  .btn-secondary {
-    @apply inline-flex items-center justify-center rounded-lg border border-dark-500 bg-dark-800 px-6 py-3 text-sm font-semibold text-slate-200 transition-all hover:border-primary-500 hover:text-primary-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 focus:ring-offset-dark-900;
+  .wide {
+    font-stretch: var(--display-stretch);
+    font-weight: var(--display-weight);
   }
 
-  .card {
-    @apply rounded-xl border border-dark-500 bg-dark-800/60 backdrop-blur-sm;
+  /* The pair: solid azure beside an outlined secondary, both square. */
+  .btn {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    border: var(--rule-hair) solid transparent;
+    border-radius: var(--radius-pill);
+    padding: var(--space-sm) var(--space-lg);
+    font-weight: 500;
+    font-size: var(--text-sm);
+    color: var(--color-ink);
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color var(--dur-short) var(--ease-out),
+      transform var(--dur-micro) var(--ease-out);
+  }
+  .btn:active {
+    transform: scale(0.98);
+  }
+  .btn--primary {
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+  .btn--secondary {
+    border-color: var(--color-rule-2);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .btn--primary:hover {
+      background: var(--color-focus);
+    }
+    .btn--secondary:hover {
+      background: var(--color-paper-2);
+    }
+  }
+  .btn:disabled,
+  .btn--primary:disabled {
+    background: var(--color-paper-3);
+    color: var(--color-muted);
+    border-color: var(--color-rule);
+    cursor: not-allowed;
   }
 
-  .badge {
-    @apply inline-flex items-center rounded-full border border-dark-500 bg-dark-700 px-3 py-1 text-xs font-medium text-slate-300;
+  /* Links: an azure underline that draws in from the left on hover. */
+  .link {
+    position: relative;
+    color: var(--color-ink);
+    text-decoration: none;
+    background-image: linear-gradient(var(--color-rule-2), var(--color-rule-2));
+    background-size: 100% 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+  }
+  .link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: var(--color-accent);
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform var(--dur-long) var(--ease-out);
+  }
+  .link--quiet {
+    background-image: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .link:hover::after {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
+  }
+  .link:focus-visible::after {
+    transform: scaleX(1);
   }
 
-  /* --- Foundation additions below: next-generation primitives for the ---
-     --- submission/verdict model. Nothing above this line is modified,  ---
-     --- so existing sections (Hero, Skills, Projects, etc.) are unaffected. */
-
-  /* Surface primitive for new components. `.card` is left as-is for
-     sections that haven't been rebuilt yet; `.panel` is the successor
-     (14px radius per the two-value radius system) new components should use. */
-  .panel {
-    @apply rounded-panel border border-dark-500 bg-dark-800/80;
+  .field {
+    width: 100%;
+    border: var(--rule-hair) solid var(--color-muted);
+    border-radius: var(--radius-card);
+    background: var(--color-paper);
+    padding: var(--space-sm) var(--space-md);
+    color: var(--color-ink);
+  }
+  .field:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
   }
 
-  /* Mono, uppercase, tracked label — for eyebrows and section labels once
-     SectionHeading is rebuilt. Not yet applied anywhere. */
-  .eyebrow {
-    @apply font-mono text-xs font-semibold uppercase tracking-widest text-primary-400;
+  /* Hero: one settle, from a visible default. */
+  .settle {
+    animation: settle var(--dur-long) var(--ease-out) both;
   }
+}
 
-  /* Tabular-numeral treatment for any literal numeric data (stats, counts,
-     dates) so columns of digits align instead of jittering with proportional
-     figure widths. */
-  .stat-number {
-    @apply font-mono tabular-nums;
-  }
-
-  /* Verdict badge — the core visual vocabulary of the submission model.
-     Base class carries shape/type; a status modifier carries color. */
-  .verdict-badge {
-    @apply inline-flex items-center gap-1.5 rounded-control border px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-wide;
-  }
-
-  .verdict-badge-accepted {
-    @apply border-verdict-accepted/40 bg-verdict-accepted/10 text-verdict-accepted;
-  }
-
-  .verdict-badge-progress {
-    @apply border-verdict-progress/40 bg-verdict-progress/10 text-verdict-progress;
-  }
-
-  .verdict-badge-archived {
-    @apply border-verdict-archived/40 bg-verdict-archived/10 text-verdict-archived;
-  }
-
-  .verdict-badge-wrong-answer {
-    @apply border-verdict-wrongAnswer/40 bg-verdict-wrongAnswer/10 text-verdict-wrongAnswer;
-  }
-
-  /* Stack/skill tag for SubmissionCard — mono type per the typography rule
-     (data/labels use mono, prose uses Inter), `control` radius rather than
-     `.badge`'s full pill, so evidence of skill reads as data, not decoration. */
-  .tag {
-    @apply inline-flex items-center rounded-control border border-dark-500 bg-dark-700 px-2.5 py-1 font-mono text-xs text-slate-300;
-  }
-
-  /* Ghost trigger for the EvidencePanel disclosure — deliberately quiet so it
-     doesn't compete with the verdict badge or title for attention. */
-  .disclosure-trigger {
-    @apply inline-flex items-center gap-1.5 text-sm font-medium text-slate-400 transition-colors hover:text-primary-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:ring-offset-dark-900;
+@keyframes settle {
+  from {
+    opacity: 0.6;
   }
 }

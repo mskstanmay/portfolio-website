@@ -1,4 +1,6 @@
+import { Suspense, lazy, useEffect } from 'react';
 import { Route, Routes } from 'react-router-dom';
+import Lenis from 'lenis';
 import Navbar from '@/components/Navbar';
 import Hero from '@/components/Hero';
 import Submissions from '@/components/Submissions';
@@ -6,28 +8,35 @@ import Experience from '@/components/Experience';
 import About from '@/components/About';
 import Skills from '@/components/Skills';
 import LeetCode from '@/components/LeetCode';
-import GitHub from '@/components/GitHub';
 import Recognition from '@/components/Recognition';
 import Contact from '@/components/Contact';
 import Footer from '@/components/Footer';
+import { useLeetCode } from '@/hooks/useLeetCode';
 
-// Final information architecture (see the integration-milestone writeup for
-// the reasoning): proof of work leads, because that's what a reader decides
-// on first; About follows once that credibility is established, not before
-// it. Skills / LeetCode / GitHub / Recognition form a deliberate
-// quick-reference cluster — dense, scannable, non-narrative sections grouped
-// together right before Contact, rather than interleaved with the narrative
-// sections above them.
+// three.js is the heaviest dependency; load it after the text has painted.
+const NetworkScene = lazy(() => import('@/components/NetworkScene'));
+
+/** Weighted smooth scrolling. Skipped entirely under reduced motion. */
+function useSmoothScroll() {
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const lenis = new Lenis({ autoRaf: true, anchors: { offset: -88 }, lerp: 0.1 });
+    return () => lenis.destroy();
+  }, []);
+}
+
+// The work leads; About follows once that credibility is established.
 function HomePage() {
+  const leetcode = useLeetCode();
+
   return (
     <>
       <Hero />
       <Submissions />
       <Experience />
-      <About />
       <Skills />
-      <LeetCode />
-      <GitHub />
+      <About />
+      <LeetCode stats={leetcode.stats} loading={leetcode.loading} error={leetcode.error} />
       <Recognition />
       <Contact />
     </>
@@ -35,16 +44,26 @@ function HomePage() {
 }
 
 export default function App() {
+  useSmoothScroll();
+
   return (
-    <div className="min-h-screen bg-dark-900">
+    <>
+      <Suspense fallback={null}>
+        <NetworkScene />
+      </Suspense>
+      <a
+        href="#projects"
+        className="btn btn--primary visually-hidden focus:fixed focus:left-md focus:top-md focus:z-nav focus:h-auto focus:w-auto focus:[clip-path:none]"
+      >
+        Skip to the work
+      </a>
       <Navbar />
       <main>
         <Routes>
-          <Route path="/" element={<HomePage />} />
           <Route path="*" element={<HomePage />} />
         </Routes>
       </main>
       <Footer />
-    </div>
+    </>
   );
 }

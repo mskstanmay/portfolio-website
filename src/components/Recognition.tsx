@@ -1,51 +1,33 @@
-import SectionHeading from './SectionHeading';
+import Section from './SectionHeading';
 import { ACHIEVEMENTS } from '@/utils/constants';
 import type { AchievementEntry } from '@/types';
-import { ExternalLinkIcon } from './icons';
 
-const GROUP_ORDER: AchievementEntry['type'][] = ['award', 'certification', 'competitive-programming'];
-
-const GROUP_HEADING: Record<AchievementEntry['type'], string> = {
-  award: 'Awards & Results',
-  certification: 'Certifications',
-  'competitive-programming': 'Competitive Programming',
-};
+const GROUPS: { type: AchievementEntry['type']; heading: string }[] = [
+  { type: 'award', heading: 'Wins and results' },
+  { type: 'certification', heading: 'Certifications' },
+  { type: 'competitive-programming', heading: 'Competitive programming' },
+];
 
 export default function Recognition() {
-  const groups = GROUP_ORDER.map((type) => ({
-    type,
-    heading: GROUP_HEADING[type],
-    items: ACHIEVEMENTS.filter((a) => a.type === type),
-  })).filter((group) => group.items.length > 0);
+  const groups = GROUPS.map((g) => ({ ...g, items: ACHIEVEMENTS.filter((a) => a.type === g.type) })).filter(
+    (g) => g.items.length > 0
+  );
 
   return (
-    <section id="recognition" className="section-container">
-      <SectionHeading
-        eyebrow="Recognition"
-        title="Results, certifications, and standing"
-        description="A quick reference, not a story: competition results, issued certifications, and ongoing practice signals."
-      />
-
-      <div className="grid gap-6 md:grid-cols-3">
+    <Section id="recognition" title="Recognition">
+      <div className="grid gap-2xl md:grid-cols-2">
         {groups.map((group) => (
-          <div key={group.type} className="panel p-6">
-            <p className="eyebrow mb-4">{group.heading}</p>
-            <ul className="space-y-3">
+          <div key={group.type}>
+            <h3 className="text-sm font-medium text-muted">{group.heading}</h3>
+            <ul className="mt-sm border-t border-rule">
               {group.items.map((item) => (
-                <li key={item.label} className="flex items-start gap-2 text-sm text-slate-300">
-                  <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-primary-500" aria-hidden="true" />
+                <li key={item.label} className="border-b border-rule py-md text-ink-2">
                   {item.url ? (
-                    <a
-                      href={item.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-start gap-1.5 transition-colors hover:text-primary-400"
-                    >
-                      <span>{item.label}</span>
-                      <ExternalLinkIcon className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                    <a href={item.url} target="_blank" rel="noreferrer" className="link">
+                      {item.label}
                     </a>
                   ) : (
-                    <span>{item.label}</span>
+                    item.label
                   )}
                 </li>
               ))}
@@ -53,6 +35,6 @@ export default function Recognition() {
           </div>
         ))}
       </div>
-    </section>
+    </Section>
   );
 }

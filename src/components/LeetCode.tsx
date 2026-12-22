@@ -1,195 +1,116 @@
-import { motion, useReducedMotion } from 'framer-motion';
-import SectionHeading from './SectionHeading';
-import ErrorBoundary from './ErrorBoundary';
-import { useLeetCode } from '@/hooks/useLeetCode';
-import {
-  LEETCODE_PEAK_CONTEST_RATING,
-  LEETCODE_PROFILE_URL,
-  LEETCODE_USERNAME,
-} from '@/utils/constants';
-import type { LeetCodeTopic } from '@/types';
+import Section from './SectionHeading';
+import GitHub from './GitHub';
+import { LEETCODE_PEAK_CONTEST_RATING, LEETCODE_PROFILE_URL } from '@/utils/constants';
+import type { LeetCodeStats } from '@/types';
 
-function StatCard({
-  label,
-  value,
-  colorClass,
-}: {
-  label: string;
-  value: number;
-  colorClass: string;
-}) {
+interface LeetCodeProps {
+  stats: LeetCodeStats | null;
+  loading: boolean;
+  error: string | null;
+}
+
+// Literal class names so Tailwind keeps them.
+const FIGURES = [
+  { key: 'totalSolved', label: 'Total solved', text: 'text-ink' },
+  { key: 'easySolved', label: 'Easy', text: 'text-easy' },
+  { key: 'mediumSolved', label: 'Medium', text: 'text-medium' },
+  { key: 'hardSolved', label: 'Hard', text: 'text-hard' },
+] as const;
+
+const TIERS = [
+  { title: 'Strongest', note: 'Where most of my solves are', bar: 'bg-accent', head: 'text-accent' },
+  { title: 'Developing', note: 'Solid practice, building depth', bar: 'bg-accent-2', head: 'text-ink-2' },
+  { title: 'Starting out', note: 'Early reps, more to come', bar: 'bg-muted', head: 'text-muted' },
+] as const;
+
+const PER_TIER = 6;
+
+/** A label, a count and Midnight's 2px meter, scaled against the top topic. */
+function MeterRow({ label, count, max, bar }: { label: string; count: number; max: number; bar: string }) {
   return (
-    <div className="panel p-6 text-center">
-      <p className={`stat-number text-3xl font-extrabold ${colorClass}`}>{value}</p>
-      <p className="mt-2 text-sm font-medium text-slate-400">{label}</p>
-    </div>
+    <li className="py-xs">
+      <div className="flex items-baseline justify-between gap-md text-sm">
+        <span className="truncate text-ink-2">{label}</span>
+        <span className="num font-medium text-ink">{count}</span>
+      </div>
+      <span className="mt-2xs block h-[2px] bg-rule" aria-hidden="true">
+        <span className={`block h-full ${bar}`} style={{ width: `${Math.max(2, (count / max) * 100)}%` }} />
+      </span>
+    </li>
   );
 }
 
-interface ProficiencyTier {
-  label: string;
-  description: string;
-  colorClass: string;
-  barClass: string;
-  topics: LeetCodeTopic[];
-}
-
-function buildProficiencyTiers(topics: LeetCodeTopic[]): ProficiencyTier[] {
-  const sorted = [...topics].sort((a, b) => b.count - a.count);
-
-  const proficient = sorted.filter((t) => t.count >= 30);
-  const developing = sorted.filter((t) => t.count >= 10 && t.count < 30);
-  const exploring = sorted.filter((t) => t.count < 10);
-
-  return [
-    {
-      label: 'Proficient In',
-      description: 'Topics with the most problems solved',
-      colorClass: 'text-emerald-400',
-      barClass: 'bg-emerald-400',
-      topics: proficient,
-    },
-    {
-      label: 'Developing',
-      description: 'Solid practice, building depth',
-      colorClass: 'text-amber-400',
-      barClass: 'bg-amber-400',
-      topics: developing,
-    },
-    {
-      label: 'Starting Out',
-      description: 'Just getting started here',
-      colorClass: 'text-slate-400',
-      barClass: 'bg-slate-500',
-      topics: exploring,
-    },
-  ].filter((tier) => tier.topics.length > 0);
-}
-
-function TopicProficiency({ topics, reveal }: { topics: LeetCodeTopic[]; reveal: object }) {
-  if (topics.length === 0) {
-    return null;
-  }
-
-  const maxCount = Math.max(...topics.map((t) => t.count));
-  const tiers = buildProficiencyTiers(topics);
+export default function LeetCode({ stats, loading, error }: LeetCodeProps) {
+  const topics = stats ? [...stats.topics].sort((a, b) => b.count - a.count) : [];
+  const third = Math.ceil(topics.length / 3);
+  const tiers = TIERS.map((tier, i) => ({ ...tier, items: topics.slice(i * third, i * third + third).slice(0, PER_TIER) }));
+  const top = topics[0]?.count || 1;
 
   return (
-    <motion.div {...reveal} className="panel mt-6 p-6">
-      <h3 className="mb-4 text-lg font-semibold text-slate-200">Topic Proficiency</h3>
-      <div className="grid gap-6 md:grid-cols-3">
-        {tiers.map((tier) => (
-          <div key={tier.label}>
-            <p className={`text-sm font-semibold ${tier.colorClass}`}>{tier.label}</p>
-            <p className="mb-3 text-xs text-slate-400">{tier.description}</p>
-            <ul className="space-y-2">
-              {tier.topics.slice(0, 6).map((topic) => (
-                <li key={topic.topic}>
-                  <div className="mb-1 flex items-center justify-between text-xs text-slate-400">
-                    <span>{topic.topic}</span>
-                    <span className="stat-number">{topic.count}</span>
-                  </div>
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-dark-600">
-                    <div
-                      className={`h-full rounded-full ${tier.barClass}`}
-                      style={{ width: `${Math.max((topic.count / maxCount) * 100, 4)}%` }}
-                    />
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
-    </motion.div>
-  );
-}
+    <Section
+      id="leetcode"
+      title="Problem solving and code"
+      note={
+        stats?.isStatic
+          ? `Peak contest rating ${LEETCODE_PEAK_CONTEST_RATING}. LeetCode's live data didn't load, so these numbers are from my last manual sync.`
+          : `Peak contest rating ${LEETCODE_PEAK_CONTEST_RATING}. Pulled live from my LeetCode profile.`
+      }
+    >
+      {error && !stats ? (
+        <p className="text-muted">
+          LeetCode stats didn&apos;t load.{' '}
+          <a href={LEETCODE_PROFILE_URL} target="_blank" rel="noreferrer" className="link">
+            See my profile on LeetCode
+          </a>
+          .
+        </p>
+      ) : loading || !stats ? (
+        <p className="text-muted" aria-live="polite">
+          Loading LeetCode stats…
+        </p>
+      ) : (
+        <>
+          {/* Four figures on one hairline strip: the total, then each difficulty in LeetCode's colours. */}
+          <dl className="grid grid-cols-2 border-y border-rule md:grid-cols-4">
+            {FIGURES.map((f, i) => (
+              <div
+                key={f.key}
+                className={`flex flex-col-reverse gap-2xs px-md py-xl ${i % 2 ? 'border-l border-rule' : ''} ${i > 1 ? 'border-t border-rule md:border-t-0' : ''} ${i === 2 ? 'md:border-l' : ''}`}
+              >
+                <dt className="text-sm text-muted">{f.label}</dt>
+                <dd className={`fig text-[calc(var(--text-display)*0.9)] ${f.text}`}>{stats[f.key]}</dd>
+              </div>
+            ))}
+          </dl>
 
-function SkeletonCard() {
-  return (
-    <div className="panel animate-pulse p-6 text-center">
-      <div className="mx-auto h-8 w-16 rounded bg-dark-600" />
-      <div className="mx-auto mt-3 h-4 w-20 rounded bg-dark-600" />
-    </div>
-  );
-}
-
-function LeetCodeContent({ reduceMotion }: { reduceMotion: boolean }) {
-  const { stats, loading, error } = useLeetCode();
-
-  const statsReveal = reduceMotion
-    ? {}
-    : {
-        initial: { opacity: 0, y: 20 },
-        whileInView: { opacity: 1, y: 0 },
-        viewport: { once: true, amount: 0.1 as const },
-        transition: { duration: 0.35, ease: 'easeOut' as const },
-      };
-  const topicReveal = reduceMotion
-    ? {}
-    : {
-        initial: { opacity: 0, y: 20 },
-        whileInView: { opacity: 1, y: 0 },
-        viewport: { once: true, amount: 0.1 as const },
-        transition: { duration: 0.35, delay: 0.08, ease: 'easeOut' as const },
-      };
-
-  if (error) {
-    return (
-      <div className="panel p-6 text-center text-slate-400">
-        Couldn&apos;t load LeetCode stats right now.{' '}
-        <a
-          href={LEETCODE_PROFILE_URL}
-          target="_blank"
-          rel="noreferrer"
-          className="text-primary-400 hover:underline"
-        >
-          View profile directly
-        </a>
-        .
-      </div>
-    );
-  }
-
-  if (loading || !stats) {
-    return (
-      <div className="grid gap-4 sm:grid-cols-4">
-        {Array.from({ length: 4 }).map((_, i) => (
-          <SkeletonCard key={i} />
-        ))}
-      </div>
-    );
-  }
-
-  return (
-    <div>
-      <motion.div {...statsReveal} className="grid gap-4 sm:grid-cols-4">
-        <StatCard label="Total Solved" value={stats.totalSolved} colorClass="text-primary-400" />
-        <StatCard label="Easy" value={stats.easySolved} colorClass="text-emerald-400" />
-        <StatCard label="Medium" value={stats.mediumSolved} colorClass="text-amber-400" />
-        <StatCard label="Hard" value={stats.hardSolved} colorClass="text-rose-400" />
-      </motion.div>
-      {stats.isStatic && (
-        <p className="mt-4 text-center text-xs text-slate-400">Last synced manually</p>
+          {topics.length > 0 && (
+            <div className="mt-2xl">
+              <h3 className="wide text-2xl">Topics</h3>
+              <div className="mt-lg grid gap-x-columns gap-y-xl md:grid-cols-3">
+                {tiers.map((tier) =>
+                  tier.items.length === 0 ? null : (
+                    <div key={tier.title}>
+                      <h4 className={`m-0 text-md font-medium ${tier.head}`}>{tier.title}</h4>
+                      <p className="text-sm text-muted">{tier.note}</p>
+                      <ul className="mt-sm">
+                        {tier.items.map((t) => (
+                          <MeterRow key={t.topic} label={t.topic} count={t.count} max={top} bar={tier.bar} />
+                        ))}
+                      </ul>
+                    </div>
+                  )
+                )}
+              </div>
+              <p className="mt-lg text-sm">
+                <a href={LEETCODE_PROFILE_URL} target="_blank" rel="noreferrer" className="link">
+                  Open my LeetCode profile
+                </a>
+              </p>
+            </div>
+          )}
+        </>
       )}
-      <TopicProficiency topics={stats.topics} reveal={topicReveal} />
-    </div>
-  );
-}
-
-export default function LeetCode() {
-  const reduceMotion = Boolean(useReducedMotion());
-
-  return (
-    <section id="leetcode" className="section-container">
-      <SectionHeading
-        eyebrow="Competitive Programming"
-        title="LeetCode Progress"
-        description={`Live problem-solving stats for @${LEETCODE_USERNAME}, with a peak contest rating of ${LEETCODE_PEAK_CONTEST_RATING}. A manually synced fallback is identified whenever live data is unavailable.`}
-      />
-      <ErrorBoundary fallbackMessage="Couldn't load LeetCode stats right now.">
-        <LeetCodeContent reduceMotion={reduceMotion} />
-      </ErrorBoundary>
-    </section>
+      <GitHub />
+    </Section>
   );
 }

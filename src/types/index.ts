@@ -79,6 +79,8 @@ export interface Project {
   postmortem?: string;
   evidence?: Evidence[];
   media?: SubmissionMedia;
+  /** Short tokens shown as keycaps on a wide project slab (e.g. regulators covered). */
+  highlights?: { label: string; items: string[] };
 }
 
 // 'competitive' was a placeholder from Milestone 1, before the actual data
@@ -129,6 +131,7 @@ export interface Submission {
   links?: SubmissionLink[];
   featured?: boolean;
   media?: SubmissionMedia;
+  highlights?: { label: string; items: string[] };
 }
 
 export interface LeetCodeDifficultyStat {

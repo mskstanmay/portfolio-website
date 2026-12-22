@@ -7,14 +7,15 @@ export default function About() {
   return (
     <Section id="about" title="About me" band>
       <div className="grid gap-2xl lg:grid-cols-12">
-        {/* The owner's portrait in the theme's duotone (base.css data-slot rules). */}
+        {/* The owner's portrait, in full colour. */}
         <figure className="lg:col-span-4">
-          <div data-slot="portrait" data-alt={`Portrait of ${PERSONAL_INFO.fullName}`} className="aspect-square w-full max-w-[22rem]">
+          <div className="aspect-square w-full max-w-[22rem] overflow-hidden border border-rule bg-paper-3">
             <img
               src={PERSONAL_INFO.profileImage}
               alt={`Portrait of ${PERSONAL_INFO.fullName}`}
               width={352}
               height={352}
+              className="h-full w-full object-cover"
               loading="lazy"
               decoding="async"
             />
